@@ -1470,7 +1470,7 @@ const waAsk = (t) => `${WA}?text=${encodeURIComponent(t)}`;
 function shopHome(){
   return `<div><div class="eyebrow">Shop</div><h1>${T('商店','Shop')}</h1><p class="lead">${T('艺术体操器材、服饰和训练用品。','Apparatus, apparel and training gear for rhythmic gymnastics.')}</p></div>
     <div class="shop-cats">${SHOP.map(c=>`<a class="shop-cat" href="#shop-${c.id}"><span class="shop-ics">${c.items.slice(0,3).map(it=>itemPic(it)).join('')}</span><span class="shop-txt"><b>${T(c.zh,c.en)}</b><small>${T(c.d[0],c.d[1])}</small></span><em>&nbsp;→</em></a>`).join('')}</div>
-    <a class="more-row" href="${waAsk('你好，我想了解 Macia 商店的商品。')}" target="_blank" rel="noopener"><span>${T('咨询与订购','Enquire and order')}<small>${T('价格和尺码，请 WhatsApp 咨询我们','WhatsApp us for prices and sizes')}</small></span><em>&nbsp;→</em></a>`;
+    <a class="more-row" href="${waAsk(T('你好，我想了解 Macia 商店的商品。','Hi, I would like to know more about the Macia shop items.'))}" target="_blank" rel="noopener"><span>${T('咨询与订购','Enquire and order')}<small>${T('价格和尺码，请 WhatsApp 咨询我们','WhatsApp us for prices and sizes')}</small></span><em>&nbsp;→</em></a>`;
 }
 function shopCat(c){
   return `<a class="back" href="#shop">← ${T('返回商店','Back to Shop')}</a>
@@ -1764,10 +1764,11 @@ const sheet=document.getElementById('sheet'), sheetBody=document.getElementById(
 let cur=null;
 function sheetMsg(){
   const v=sheet.querySelector('input[name=sv]:checked'), sz=sheet.querySelector('#sSize'), col=sheet.querySelector('#sCol'), q=sheet.querySelector('#sQty').value||1;
-  let t=`你好，我想在 Macia 商店购买：\n${cur.it.zh}`+(v?`（${v.value}）`:'')+` × ${q}`;
-  if(sz && sz.value) t+=`\n尺码：${sz.value}`;
-  if(col && col.value.trim()) t+=`\n颜色：${col.value.trim()}`;
-  t+=`\n请告诉我付款和取货方式，谢谢！`;
+  const x=v?cur.it.v[+v.value]:null;
+  let t=T(`你好，我想在 Macia 商店购买：\n${cur.it.zh}`,`Hi, I would like to buy from the Macia shop:\n${cur.it.en}`)+(x?T(`（${x[0]}）`,` (${x[1]})`):'')+` × ${q}`;
+  if(sz && sz.value) t+=T(`\n尺码：`,`\nSize: `)+sz.value;
+  if(col && col.value.trim()) t+=T(`\n颜色：`,`\nColour: `)+col.value.trim();
+  t+=T(`\n请告诉我付款和取货方式，谢谢！`,`\nPlease let me know how to pay and collect. Thank you!`);
   sheet.querySelector('#sGo').href=`${WA}?text=${encodeURIComponent(t)}`;
   sheet.querySelector('#sPrev').textContent=t;
 }
@@ -1775,7 +1776,7 @@ function openSheet(c,it){
   cur={c,it}; const vars=it.v, size=it.size||c.size, color=c.id==='app'||c.id==='wear';
   const opts = size==='cm' ? [100,110,120,130,140,150,160,170].map(n=>n+' cm') : size==='shoe' ? Array.from({length:21},(_,k)=>String(22+k)) : null;
   sheetBody.innerHTML=`<div class="sheet-head"><span class="shop-pic">${itemPic(it)}</span><div><div class="eyebrow">${T(c.zh,c.en)}</div><h2>${T(it.zh,it.en)}</h2>${!vars?`<p class="sheet-price">${it.p?money(it.p)+(it.unit?T(' / '+it.unit[0],' / '+it.unit[1]):''):T('价格请咨询','Ask for price')}</p>`:''}</div></div>
-   ${vars?`<fieldset class="sheet-f"><legend>${T('款式','Version')}</legend>${vars.map((x,i)=>`<label class="sopt"><input type="radio" name="sv" value="${x[0]}" ${i===0?'checked':''}><span>${T(x[0],x[1])}${x[3]?`<small>${T('需预订','Made to order')}</small>`:''}</span><em>${money(x[2])}</em></label>`).join('')}</fieldset>`:''}
+   ${vars?`<fieldset class="sheet-f"><legend>${T('款式','Version')}</legend>${vars.map((x,i)=>`<label class="sopt"><input type="radio" name="sv" value="${i}" ${i===0?'checked':''}><span>${T(x[0],x[1])}${x[3]?`<small>${T('需预订','Made to order')}</small>`:''}</span><em>${money(x[2])}</em></label>`).join('')}</fieldset>`:''}
    ${opts?`<label class="sheet-f"><span class="lg">${size==='cm'?T('尺码（身高）','Size (height)'):T('鞋码','Shoe size')}</span><select id="sSize"><option value="">${T('请选择','Choose')}</option>${opts.map(o=>`<option>${o}</option>`).join('')}</select></label>`:''}
    ${color?`<label class="sheet-f"><span class="lg">${T('颜色（可不填）','Colour (optional)')}</span><input id="sCol" type="text" placeholder="${T('例如：粉色','e.g. pink')}"></label>`:''}
    <div class="sheet-f"><span class="lg">${T('数量','Quantity')}</span><div class="qty"><button type="button" data-q="-1">−</button><input id="sQty" type="number" min="1" value="1" inputmode="numeric"><button type="button" data-q="1">+</button></div></div>
