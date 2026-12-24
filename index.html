@@ -1345,6 +1345,7 @@ const TREE = [
     ]},
     {id:'train-daily', n:'日常训练', nEn:'Daily Training', sub:'有汗水，有泪水，有欢乐，有收获。', subEn:'There is sweat, there are tears, there is joy, and there is growth.', kids:[{id:'train-interest', n:'兴趣班与中级班', nEn:'Interest & Intermediate Classes', img:[3,1,2,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31].map(i=>`img/interest-${i}.jpg`)}, {id:'train-elite', n:'精英训练', nEn:'Elite Training', img:[2,3,4,5,6,7,8,9].map(i=>`img/elite-train-${i}.jpg`)}]},
     {id:'party', n:'近期活动', nEn:'Recent Events', sub:'节日、生日、聚会，孩子们一起庆祝、增进友谊。<br>Macia 是温暖的大家庭。', subEn:'Festivals, birthdays and gatherings bring the children together to celebrate and build friendships. Macia is one warm family.', kids:[
+      {id:'party-xmas2026', n:'2026 圣诞睡衣派对', nEn:'2026 Christmas Pajama Party', sub:'2026 年 12 月 6 日<br>孩子们穿上睡衣，一起玩游戏、拆礼物，欢庆圣诞。', subEn:'6 Dec 2026. The children came in their pajamas to play games, open gifts and celebrate Christmas together.', pos:'center 60%', img:Array.from({length:9},(_,i)=>`img/xmas2026-${i+1}.jpg`)},
       {id:'party-halloween2026', n:'2026 万圣节派对', nEn:'2026 Halloween Party', sub:'孩子们换上最爱的装扮，拍照、<br>享用美食、领取礼物，欢度万圣节。', subEn:'The children dressed up, took photos, enjoyed party food and collected Halloween gifts.', pos:'center 80%', img:Array.from({length:10},(_,i)=>`img/halloween2026-${i+1}.jpg`)}
 ,
       {id:'party-fun', n:'节日派对 · 生日派对 · 聚会', nEn:'Festive Parties · Birthday Parties · Gatherings', img:Array.from({length:12},(_,i)=>`img/fun-${i+1}.jpg`)}
@@ -1381,6 +1382,9 @@ const SLOTS = [
 ];
 // 首页滚动横幅：最新优惠 / 最新消息（只放照片）
 const BANNERS = [
+  {img:'img/xmas2026-1.jpg', fit:1,   // 2026 圣诞睡衣派对（活动照片）
+   eb:'Christmas Pajama Party 2026', title:'<span>2026 圣诞</span><span>睡衣派对</span>', titleEn:'<span>Christmas</span><span>Pajama Party</span><span>2026</span>',
+   text:'<b class="b-award">12 月 6 日</b>孩子们穿上睡衣，一起玩游戏、拆礼物，欢庆圣诞。谢谢大家的参与！', textEn:'<b class="b-award">6 Dec 2026</b>Pajamas, games and gifts. Thank you to every child and parent who celebrated Christmas with us!'},
   {img:'img/course-ballet-v2.jpg', fit:1,   // 2027 周爱林老师舞蹈工作坊
    eb:'Dance Workshop 2027', title:'<span>周爱林老师</span><span>舞蹈工作坊</span>', titleEn:'<span>Dance Workshop</span><span>with Mr Zhou Ailin</span>',
    text:'<b class="b-award">2027 年 2 月 4–21 日</b>周老师毕业于北京舞蹈学院，有 10 年舞蹈教学经验，中国国家二级演员，曾两度登上央视春晚。工作坊内容：中国舞、芭蕾形体和基本功，详情稍后公布。', textEn:'<b class="b-award">4–21 Feb 2027</b>A Beijing Dance Academy graduate with 10 years of teaching experience, Mr Zhou is a National Class II performer in China and has twice performed on the CCTV Spring Festival Gala. Workshops cover Chinese dance, ballet body conditioning and basic techniques. Details coming soon.'},
@@ -1408,7 +1412,7 @@ const firstImg = (n) => n.img ? n.img[0] : (n.kids||[]).map(firstImg).find(Boole
 const rootOf = (n) => { while (n.parent) n = n.parent; return n; };
 const posOf = (n) => n.img ? (n.pos||'') : ((n.kids||[]).map(posOf).find(Boolean)||'');
 // 封面轮播：每个活动/比赛的第一张照片，最新日期在前，2 秒一换
-const DATE = {'sg-tiara-2026':'2026-11-15','sg-carnival-2026':'2026-11-08','perf-gymfest':'2026-11-07','party-halloween2026':'2026-10-31','os-2026-hk':'2026-08-09','sg-nat-2026':'2026-03-07','camp-kl2026':'2026','sg-classic-2025':'2025-11','sg-nat-2025':'2025-03'};
+const DATE = {'party-xmas2026':'2026-12-06','sg-tiara-2026':'2026-11-15','sg-carnival-2026':'2026-11-08','perf-gymfest':'2026-11-07','party-halloween2026':'2026-10-31','os-2026-hk':'2026-08-09','sg-nat-2026':'2026-03-07','camp-kl2026':'2026','sg-classic-2025':'2025-11','sg-nat-2025':'2025-03'};
 const leaves = (n) => n.img ? [n] : (n.kids||[]).flatMap(leaves);
 const leafList = (n) => leaves(n).map((x,i)=>({x,i})).sort((a,b)=>(DATE[b.x.id]||'').localeCompare(DATE[a.x.id]||'')||a.i-b.i).map(o=>o.x);
 const coverOf = (n) => { const ls = leafList(n); if (ls.length > 1) return `<div class="ph rot">${ls.map((x,i)=>`<img src="${x.img[0]}" alt="${L(x.parent&&x.y?x.parent:x,'n')}"${i?' loading="lazy"':''} class="${i?'':'on'}"${x.pos?` style="object-position:${x.pos}"`:''}>`).join('')}</div>`; return coverOf1(n); };
