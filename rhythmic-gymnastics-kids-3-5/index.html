@@ -1158,7 +1158,7 @@ const TIMETABLE = {
   ],
   dance: [
     ['tue','3:00 – 4:30 pm',['舞蹈基本功','Dance Basics'],'ALJUNIED'], ['thu','3:00 – 4:30 pm',['舞蹈基本功','Dance Basics'],'ALJUNIED'],
-    ['sat','4:00 – 5:30 pm',['舞蹈基本功','Dance Basics'],'ALJUNIED'], ['wed','2:30 – 3:30 pm',['舞蹈空翻技巧','Dance Acrobatics'],'ALJUNIED'], ['sun','1:00 – 2:00 pm',['芭蕾舞课','Ballet'],'ALJUNIED']
+    ['sat','4:00 – 5:30 pm',['舞蹈基本功','Dance Basics'],'ALJUNIED'], ['wed','2:30 – 3:30 pm',['舞蹈空翻技巧','Dance Acrobatics'],'ALJUNIED'], ['sun','1:00 – 2:00 pm',['芭蕾舞课','Ballet'],'ALJUNIED','notrial','soon'], ['sun','2:00 – 3:00 pm',['芭蕾舞课','Ballet'],'ALJUNIED','notrial','soon']
   ]
 };
 const DAY_ORDER = ['mon','tue','wed','thu','fri','sat','sun'];
@@ -1260,11 +1260,15 @@ function renderFoot(){
 
 // v2 timetable built from TIMETABLE data (black · pink)
 const TTC={little:'#FF6EC7',interest:'#FF1493',intermediate:'#B9806A',dance:'#E0AE95'};
+// 班级颜色标记（左边色条和小圆点，跟课程表图片一致）
+const TTM={little:'#FFD93B',interest:'#FF8CC0',intermediate:'#A97BFF',competition:'#FF9A3D',elite:'#F0443A',basics:'#5FCB5A',ballet:'#5BB8FF',acro:'#A8743F'};
+const ttMark=r=>r.k!=='dance'?TTM[r.k]:/Ballet/.test(r.a[1])?TTM.ballet:/Acro/.test(r.a[1])?TTM.acro:TTM.basics;
+const ttDots=k=>(k==='dance'?['basics','ballet','acro']:[k]).map(x=>`<i style="background:${TTM[x]}"></i>`).join('');
 window.ttPick=function(b){const w=b.closest('.tt2wrap');const k=b.dataset.k;w.querySelectorAll('.tt2pick button').forEach(x=>x.classList.toggle('on',x===b));w.classList.remove('picking');const note=w.querySelector('.tt2note');const ask=w.querySelector('.tt2ask');if(ask)ask.hidden=true;const grid=w.querySelector('.tt2'),hint=w.querySelector('.tt2hint');if(k==='competition'||k==='elite'){note.hidden=false;grid.hidden=true;hint.hidden=true;return}note.hidden=true;grid.hidden=false;hint.hidden=false;w.querySelectorAll('.tslot').forEach(t=>t.hidden=t.dataset.k!==k);w.querySelectorAll('.tday').forEach(d=>{const any=[...d.querySelectorAll('.tslot')].some(t=>!t.hidden);d.classList.toggle('tempty',!any);const n=d.querySelector('.tnone');if(n)n.hidden=any;})};
 function ttGrid(kind, venue, only){
   const keys = only ? [only] : (kind==='trial' ? ['little','interest','intermediate','dance'] : ['little','interest','intermediate','dance']);
   const rows=[];
-  keys.forEach(k=>(TIMETABLE[k]||[]).forEach(r=>{ if(kind==='trial'&&r[4]==='notrial') return; if(!venue || r[3]===venue) rows.push({k,d:r[0],t:r[1],a:r[2],v:r[3]}); }));
+  keys.forEach(k=>(TIMETABLE[k]||[]).forEach(r=>{ if(kind==='trial'&&r[4]==='notrial') return; if(!venue || r[3]===venue) rows.push({k,d:r[0],t:r[1],a:r[2],v:r[3],s:r[5]}); }));
   const mins=t=>{const m=t.match(/(\d+):(\d+)\s*(am|pm)?/i);let h=+m[1];const pm=/pm/i.test(t.split('–')[0])||(!/am/i.test(t.split('–')[0])&&/pm/i.test(t)&&h<12);if(pm&&h<12)h+=12;return h*60+(+m[2]);};
   const DN={mon:['周一','Mon'],tue:['周二','Tue'],wed:['周三','Wed'],thu:['周四','Thu'],fri:['周五','Fri'],sat:['周六','Sat'],sun:['周日','Sun']};
   const cname=r=> r.k==='dance' ? T(r.a[0],r.a[1]) : L(courses.find(c=>c.id===(r.k==='intermediate'?'intermediate':r.k)),'n');
@@ -1273,9 +1277,9 @@ function ttGrid(kind, venue, only){
   const extra = pick ? ['competition','elite'].filter(k=>courses.find(c=>c.id===k)) : [];
   const lname=k=>k==='dance'?T('舞蹈 · 芭蕾 · 空翻','Dance · Ballet · Acro'):L(courses.find(c=>c.id===k),'n');
   const legend = pick
-    ? `<div class="tt2legend tt2pick">${[...used,...extra].map(k=>`<button type="button" data-k="${k}" onclick="ttPick(this)"><i style="background:${TTC[k]||'#E8BE5A'}"></i>${lname(k)}</button>`).join('')}</div><div class="tt2ask">${T('👆 先点上面的班级，就会出现上课时间','👆 Tap a class above to see its times')}</div><div class="tt2note" hidden>${T('高级班和精英班的训练时间由教练安排，请 WhatsApp 联系我们。','Advanced and Elite training times are arranged by our coaches. Please WhatsApp us.')} <a href="${WA}" target="_blank" rel="noopener">WhatsApp →</a></div>`
-    : `<div class="tt2legend">${used.map(k=>`<span><i style="background:${TTC[k]}"></i>${lname(k)}</span>`).join('')}</div>`;
-  const grid=`<div class="tt2">${DAY_ORDER.map(d=>{const rs=rows.filter(r=>r.d===d).sort((a,b)=>mins(a.t)-mins(b.t));return `<div class="tday${rs.length?'':' tempty'}"><div class="tdh${d==='sat'||d==='sun'?' we':''}">${T(DN[d][0],DN[d][1])}</div>${rs.length?rs.map(r=>`<div class="tslot" data-k="${r.k}" style="--c:${TTC[r.k]}"><b>${r.t}</b><span class="tcn">${cname(r)}</span>${r.k!=='dance'?`<small>${/Level/.test(r.a)?T(r.a.replace('Level','等级'),r.a):r.a+' '+T('岁','yrs')}</small>`:''}<span class="tvt${r.v==='SGB'?' sgb':''}">${r.v}</span></div>`).join(''):`<div class="tnone">—</div>`}</div>`}).join('')}</div>`;
+    ? `<div class="tt2legend tt2pick">${[...used,...extra].map(k=>`<button type="button" data-k="${k}" onclick="ttPick(this)">${ttDots(k)}${lname(k)}</button>`).join('')}</div><div class="tt2ask">${T('👆 先点上面的班级，就会出现上课时间','👆 Tap a class above to see its times')}</div><div class="tt2note" hidden>${T('高级班和精英班的训练时间由教练安排，请 WhatsApp 联系我们。','Advanced and Elite training times are arranged by our coaches. Please WhatsApp us.')} <a href="${WA}" target="_blank" rel="noopener">WhatsApp →</a></div>`
+    : `<div class="tt2legend">${used.map(k=>`<span>${ttDots(k)}${lname(k)}</span>`).join('')}</div>`;
+  const grid=`<div class="tt2">${DAY_ORDER.map(d=>{const rs=rows.filter(r=>r.d===d).sort((a,b)=>mins(a.t)-mins(b.t));return `<div class="tday${rs.length?'':' tempty'}"><div class="tdh${d==='sat'||d==='sun'?' we':''}">${T(DN[d][0],DN[d][1])}</div>${rs.length?rs.map(r=>`<div class="tslot" data-k="${r.k}" style="--c:${TTC[r.k]};border-left-color:${ttMark(r)}"><b>${r.t}</b><span class="tcn">${cname(r)}</span>${r.k!=='dance'?`<small>${/Level/.test(r.a)?T(r.a.replace('Level','等级'),r.a):r.a+' '+T('岁','yrs')}</small>`:r.s?`<small>${T('即将开课','Coming soon')}</small>`:''}<span class="tvt${r.v==='SGB'?' sgb':''}">${r.v}</span></div>`).join(''):`<div class="tnone">—</div>`}</div>`}).join('')}</div>`;
   return `<div class="tt2wrap${pick?' picking':''}">${legend}<div class="tt2hint">${T('← 左右滑动查看一周课表 →','← Swipe to see the whole week →')}</div>${grid}</div>`;
 }
 function courseCards(){
@@ -1377,7 +1381,6 @@ const SLOTS = [
   {d:'星期六', dEn:'Sat', t:'4:00 – 5:30 pm · ALJUNIED', a:'舞蹈基本功', aEn:'Dance Basics'},
   {d:'星期六', dEn:'Sat', t:'6:00 – 7:00 pm · SGB', a:'5–8 岁 · 兴趣班', aEn:'Ages 5–8 · Interest'},
   {d:'星期六', dEn:'Sat', t:'7:00 – 8:00 pm · SGB', a:'3–5 岁 · Rainbow 班', aEn:'Ages 3–5 · Rainbow'},
-  {d:'星期日', dEn:'Sun', t:'1:00 – 2:00 pm · ALJUNIED', a:'芭蕾舞课', aEn:'Ballet'},
   {d:'星期日', dEn:'Sun', t:'2:00 – 4:00 pm · SGB', a:'7–12 岁 · 兴趣班', aEn:'Ages 7–12 · Interest'},
   {d:'星期日', dEn:'Sun', t:'3:00 – 4:00 pm · ALJUNIED', a:'3–5 岁 · Rainbow 班', aEn:'Ages 3–5 · Rainbow'},
   {d:'星期日', dEn:'Sun', t:'4:00 – 6:00 pm · ALJUNIED', a:'5–8 岁 · 兴趣班', aEn:'Ages 5–8 · Interest'}
