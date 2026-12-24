@@ -1343,7 +1343,7 @@ const coaches = [
   {n:"Sophia", img:"img/coach-sophia-zh-v5.jpg", imgEn:"img/coach-sophia-en-v5.jpg", t:"艺术体操教练 · 国家队 2018–2026<br>2019 新加坡公开赛个人全能第一<br>亚洲青少年锦标赛圈操决赛<br>中级班 · 兴趣班", tEn:"Rhythmic Gymnastics Coach<br>National Team 2018–2026<br>2019 Singapore Open, 1st All-Around<br>Junior Asian Championships Hoop Finalist<br>Intermediate & Interest Classes"},
   {n:"Vincent", img:"img/coach-vincent-zh-v6.jpg", imgEn:"img/coach-vincent-en-v6.jpg", t:"体操总教练<br>体能 · 舞蹈技巧 · 私教课", tEn:"Head Gymnastics Coach<br>Strength & Conditioning · Dance Technique<br>Private Coaching", p:12},
   {n:"Mer", img:"img/coach-mer-zh.jpg", imgEn:"img/coach-mer-en.jpg", t:"艺术体操教练 · 西班牙<br>10 年运动员经历 · 西班牙全国级比赛<br>高级班 · 中级班 · 兴趣班", tEn:"Rhythmic Gymnastics Coach · Spain<br>10 Years Training · National Competitor<br>Advanced, Intermediate & Interest Classes"},
-  {n:"Jocelyn", img:"img/coach-jocelyn-zh-v4.jpg", imgEn:"img/coach-jocelyn-en-v4.jpg", t:"行政经理", tEn:"Administrative Manager", p:14},
+  {n:"Jocelyn", img:"img/coach-jocelyn-zh-v4.jpg", imgEn:"img/coach-jocelyn-en-v4.jpg", t:"行政经理<br>课程咨询 · 排课 · 收费 · 报名", tEn:"Administrative Manager<br>Class Enquiries · Scheduling<br>Fees · Registration", p:14},
   {n:"Michelle", img:"img/coach-michelle-zh-v3.jpg", imgEn:"img/coach-michelle-en-v3.jpg", t:"创办人<br>新加坡人民协会教练<br>新加坡中小学 CCA 教练", tEn:"Founder<br>People's Association Coach<br>Primary & Secondary School CCA Coach", p:9}
 ];
 const allClasses = (v) => `<div class="chips">${courses.filter(c=>!(v&&v.id==='chaichee'&&c.id==='ballet')).map(c=>`<a class="chip" href="#course-${c.id}">${L(c,'n')} →</a>`).join('')}</div>`;
